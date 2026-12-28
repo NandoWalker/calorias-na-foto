@@ -6,13 +6,15 @@ App de celular para fotografar um alimento e estimar as calorias. A IA identific
 - Foto pela câmera, imagem da galeria ou descrição por texto
 - Calorias, proteína, carboidrato e gordura, item por item
 - Perguntas de ajuste ("O pedaço era grande?") com recálculo
-- Meta diária, total do dia e gráfico dos últimos 7 dias
+- Diário por refeição com fotos, histórico e média de 7 dias
+- Perfil com sugestão de meta diária
+- Instalação na tela inicial, backup em arquivo e restauração
 
 ## Como usar
 1. Abra o endereço do app no celular (Chrome no Android, Safari no iPhone).
-2. Em **Ajustes**, cole uma chave de API (Claude, ChatGPT, Gemini ou OpenRouter) e salve.
-3. Toque em **+**, tire a foto e toque em **Calcular calorias**.
-4. Para instalar: menu do navegador, **Adicionar à tela inicial**.
+2. Em **Perfil > Inteligência artificial**, cole uma chave de API e salve.
+3. Em **Registrar**, tire a foto e toque em **Calcular calorias**.
+4. Para instalar: **Perfil > Instalar no celular**.
 
 ## Publicar
 No GitHub: **Settings > Pages > Deploy from a branch > main / (root)**.

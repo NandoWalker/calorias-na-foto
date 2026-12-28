@@ -3,388 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101B2D" id="tc">
+<meta name="theme-color" content="#0D1524" id="tc">
+<meta name="description" content="Fotografe o alimento e veja a estimativa de calorias.">
+<meta name="apple-mobile-web-app-title" content="Calorias">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
 <title>Calorias na Foto</title>
-<style>
-:root{--bg:#101B2D;--sf:#182742;--sf2:#20335A;--ink:#EAF0FA;--mute:#8FA2C4;--acc:#FFB627;--onacc:#2a1d00;--teal:#2EC4B6;--rose:#FF6B8A;--r:16px}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:background .4s}
-.app{height:100dvh;max-width:440px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;position:relative}
-header{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 10px;flex:none}
-h1{font-size:1.3rem;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}h1 b{color:var(--acc)}
-h1 svg{width:26px;height:26px}
-#date{color:var(--mute);font-size:.8rem}
-.stage{flex:1;min-height:0;position:relative}
-.view{position:absolute;inset:0;display:none;flex-direction:column;gap:10px;padding-bottom:10px;overflow-y:auto;scrollbar-width:none}
-.view::-webkit-scrollbar{display:none}
-.view.on{display:flex;animation:in .3s ease}
-@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.card{background:var(--sf);border-radius:var(--r);padding:12px 14px;border:1px solid var(--sf2);flex:none}
-.card.fl{flex:1;min-height:0;display:flex;flex-direction:column}
-h2{font-size:.9rem;margin-bottom:8px;font-weight:600}
-.hero{display:flex;gap:14px;align-items:center}
-.ring{position:relative;width:clamp(104px,17dvh,142px);aspect-ratio:1;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
-.ring .bg{stroke:var(--sf2)}.ring .fg{stroke:var(--acc);stroke-dasharray:414.7;stroke-dashoffset:414.7;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1),stroke .3s}
-.mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.mid b{font-size:clamp(1.4rem,3.6dvh,1.9rem);line-height:1}.mid span{font-size:.68rem;color:var(--mute)}
-.side{flex:1;min-width:0}.rem{font-size:.78rem;color:var(--mute)}.rem b{display:block;font-size:1.3rem;color:var(--ink);margin-bottom:4px}
-.m{margin:7px 0}.m .row{display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:3px}.m .row span{color:var(--mute)}
-.bar{height:6px;background:var(--sf2);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:4px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
-.week{display:flex;gap:7px;height:clamp(60px,10dvh,86px)}
-.week div{flex:1;text-align:center;font-size:.65rem;color:var(--mute);display:flex;flex-direction:column;justify-content:flex-end}
-.week i{display:block;background:var(--sf2);border-radius:4px;min-height:3px;margin-bottom:3px;transition:height .9s ease}.week .t i{background:var(--acc)}
-#meals{flex:1;min-height:0;overflow-y:auto}
-.pick{margin-top:8px}[hidden]{display:none!important}
-.q{margin-bottom:10px;font-size:.88rem}.q .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.q button{background:var(--sf2);color:var(--ink);border:0;border-radius:20px;padding:9px 14px;font-size:.85rem;cursor:pointer}.q button.on{background:var(--acc);color:var(--onacc);font-weight:700}
-.meal{display:flex;align-items:center;gap:10px;height:52px;border-top:1px solid var(--sf2)}.meal:first-child{border-top:0}
-.ic{width:34px;height:34px;border-radius:10px;background:var(--sf2);display:grid;place-content:center;font-weight:700;font-size:.85rem;color:var(--acc);flex:none}
-.meal .t{flex:1;min-width:0;font-size:.9rem}.meal .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.meal .t span{font-size:.72rem;color:var(--mute)}
-.x{background:none;border:0;color:var(--mute);font-size:1.2rem;padding:8px;cursor:pointer}
-.empty,.more{color:var(--mute);font-size:.82rem;padding:6px 0}
-.drop{flex:1;min-height:90px;display:grid;place-content:center;text-align:center;gap:4px;border:2px dashed var(--sf2);border-radius:var(--r);cursor:pointer;color:var(--mute);position:relative;overflow:hidden;font-size:.9rem}
-.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}.drop.has img{display:block}.drop.has .hint{display:none}
-.hint svg{width:40px;height:40px;stroke:var(--acc);margin:0 auto 4px;display:block}
-.scanline{position:absolute;left:0;right:0;height:3px;background:var(--acc);box-shadow:0 0 18px 6px color-mix(in srgb,var(--acc) 55%,transparent);display:none;animation:sweep 1.3s ease-in-out infinite alternate}
-.drop.busy .scanline{display:block}.drop.busy img{filter:brightness(.7)}
-@keyframes sweep{from{top:0}to{top:calc(100% - 3px)}}
-input[type=text],input[type=password],input[type=number],select{width:100%;padding:11px 12px;margin-top:8px;background:var(--sf2);border:1px solid transparent;border-radius:12px;color:var(--ink);font-size:1rem}
-:is(input,select,button,.drop):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn{width:100%;margin-top:8px;padding:13px;border:0;border-radius:13px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:.95rem;cursor:pointer;transition:transform .15s}
-.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5}.btn.alt{background:var(--sf2);color:var(--ink)}
-.err{color:var(--rose);font-size:.82rem;min-height:1em;margin-top:6px}
-.sheet{position:absolute;inset:0;background:var(--bg);z-index:5;display:none;flex-direction:column;gap:8px;padding-bottom:10px;animation:up .35s cubic-bezier(.2,.8,.2,1)}
-.sheet.on{display:flex;overflow-y:auto}.sheet>*{flex:none}
-@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top h2{margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill{padding:3px 10px;border-radius:20px;font-size:.72rem;background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal);white-space:nowrap}
-.kc{display:flex;align-items:center;justify-content:space-between}
-.big{font-size:clamp(2.4rem,7dvh,3.2rem);font-weight:700;color:var(--acc);line-height:1}.note{font-size:.74rem;color:var(--mute)}
-.step{display:flex;align-items:center;gap:10px;font-size:.85rem}.step button{width:36px;height:36px;border-radius:50%;border:0;background:var(--sf2);color:var(--ink);font-size:1.2rem;cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:64px;overflow:hidden}.chips span{background:var(--sf2);border-radius:20px;padding:4px 10px;font-size:.75rem}
-.adv{font-size:.82rem;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.row2{display:flex;gap:8px}.row2 .btn{margin-top:0}
-.seg{display:flex;gap:6px;background:var(--sf);border:1px solid var(--sf2);padding:4px;border-radius:12px;flex:none}.seg button{flex:1;border:0;background:none;color:var(--mute);padding:9px;border-radius:9px;font-size:.88rem;cursor:pointer}.seg button.on{background:var(--sf2);color:var(--ink)}
-.pane{display:none}.pane.on{display:block}
-a{color:var(--acc)}
-.sw{display:flex;gap:10px;margin:8px 0}.sw button{width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer}.sw button.on{outline:3px solid var(--acc);outline-offset:2px}
-.acc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:.85rem}.acc input{width:54px;height:34px;border:0;background:none;padding:0}
-nav{flex:none;display:flex;justify-content:space-around;align-items:center;padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 8px);margin:0 -14px;background:var(--sf);border-top:1px solid var(--sf2)}
-nav button{background:none;border:0;color:var(--mute);font-size:.68rem;display:grid;gap:2px;justify-items:center;cursor:pointer;padding:4px 22px}nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav button.on{color:var(--acc)}
-nav .go{width:54px;height:54px;border-radius:50%;background:var(--acc);color:var(--onacc);margin-top:-26px;box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 40%,transparent);display:grid;place-content:center;padding:0}nav .go.on{color:var(--onacc)}nav .go svg{width:26px;height:26px;stroke-width:2.4}
-#toast{position:absolute;left:50%;bottom:84px;transform:translate(-50%,16px);background:var(--teal);color:#032;padding:9px 18px;border-radius:20px;font-weight:600;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;z-index:9}#toast.show{opacity:1;transform:translate(-50%,0)}
-
-.lb{font-style:normal}.deskonly{display:none}
-@media(min-width:700px){
-body{background:var(--bg)}
-.app{max-width:none;width:100%;margin:0;padding:0;display:grid;grid-template-columns:78px 1fr;grid-template-rows:auto 1fr}
-header{grid-column:1;grid-row:1;flex-direction:column;gap:6px;padding:18px 0 10px;background:var(--sf);border-right:1px solid var(--sf2);align-items:center}
-header h1 span,#date{display:none}
-nav{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:6px;margin:0;padding:10px 8px;border-top:0;border-right:1px solid var(--sf2)}
-nav button{padding:10px 4px;width:100%}
-nav .go{order:-1;margin:0 auto 10px;width:52px;height:52px}
-.stage{grid-column:2;grid-row:1/3;width:100%;max-width:1280px;justify-self:center;min-width:0}
-.view{inset:22px 26px}
-.view{padding-bottom:0;gap:16px}.card{padding:18px 20px}
-#toast{bottom:28px}
-#today.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
-#today .hero{grid-area:1/1;justify-content:center;gap:28px}
-#today #wk{grid-area:2/1}
-#today .card.fl{grid-area:1/2/3/3}
-.ring{width:clamp(120px,30dvh,250px)}
-.mid b{font-size:clamp(1.6rem,5dvh,2.8rem)}.mid span{font-size:.8rem}
-.rem b{font-size:1.7rem}.m{margin:12px 0}.m .row{font-size:.9rem}.bar{height:8px}
-.week{height:clamp(64px,14dvh,140px)}.week div{font-size:.78rem}
-h2{font-size:1rem}
-.meal{height:60px}.meal .t{font-size:1rem}.ic{width:40px;height:40px}
-#scan .card.fl{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:24px}
-#scan .drop{grid-column:1;grid-row:1/5;min-height:0}
-#scan .pick,#scan #note,#scan #go,#scan #err,#scan .deskonly{grid-column:2}
-#scan #note{margin-top:0}
-.deskonly{display:block;color:var(--mute);font-size:.9rem;padding-left:18px;line-height:1.7;align-self:end}
-#set.on{display:grid;grid-template-columns:1fr 1fr;align-content:start}
-#set .row2{grid-column:1/3}
-.seg{display:none}.pane{display:block}
-#scan .card.fl{grid-template-rows:auto auto auto auto auto 1fr}#scan .drop{grid-row:1/7}#scan .pick{grid-row:1;margin:0 0 8px}#scan #using{grid-column:2;align-self:start}
-.sheet{padding:22px 26px;gap:12px}
-.sheet>*{width:min(520px,100%);align-self:center}
-}
-@media(min-width:1000px){
-html{font-size:17px}
-.app{grid-template-columns:240px 1fr}
-header{align-items:flex-start;padding:22px 22px 12px}
-header h1 span,#date{display:inline}
-nav{padding:10px 14px}
-nav button{display:flex;flex-direction:row;gap:12px;justify-content:flex-start;align-items:center;font-size:.95rem;padding:12px 14px;border-radius:12px}
-nav button.on:not(.go){background:var(--sf2)}
-nav .go{width:100%;height:50px;border-radius:14px;margin:0 0 12px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:.95rem}nav .go svg{width:22px;height:22px}
-nav .go::after{content:'Analisar alimento'}
-}
-@media(min-width:1700px){html{font-size:19px}}
-@media(min-width:700px) and (max-height:520px){.app{grid-template-columns:70px 1fr}.view{inset:12px 16px}.sheet{padding:12px 16px}#set input,#set select{padding:8px 10px;margin-top:5px}#set .card>.note:last-child{display:none}#set .btn{padding:9px}.ring{width:110px}nav .go{width:44px;height:44px}.lb{display:none}}
-@media(max-height:620px){.app{padding-top:6px}header{padding-bottom:4px}.card{padding:9px 12px}.ring{width:96px}.week{height:52px}}
-@media(max-height:520px){#wk{display:none}}
-@media(max-height:520px){.sheet{gap:5px}.sheet>.note,.chips{display:none}.sheet .m{margin:3px 0}.big{font-size:2rem}.sheet .btn{padding:9px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
 </head>
 <body>
 <div class="app">
-<header><h1><svg viewBox="0 0 32 32" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="4" fill="var(--acc)" stroke="none"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4"/></svg><span>Calorias <b>na Foto</b></span></h1><span id="date"></span></header>
-
-<div class="stage">
-<section class="view on" id="today">
+<main>
+<section class="view" id="today">
+  <h1 id="hello"></h1><p class="sub" id="date"></p>
+  <div class="card ban" id="ban" hidden><img src="icon-192.png" alt=""><div>Instale o app na tela inicial</div><button id="bani">Instalar</button><button id="banx" aria-label="Dispensar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dnav"><button id="dp" aria-label="Dia anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="dlabel" aria-live="polite"></b><button id="dn" aria-label="Próximo dia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="card hero">
-    <div class="ring"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="66"/><circle class="fg" id="fg" cx="75" cy="75" r="66"/></svg>
-      <div class="mid"><b id="tot">0</b><span id="of"></span></div></div>
-    <div class="side"><div class="rem">Restam<b id="rem">0 kcal</b></div><div id="macros"></div></div>
+    <div class="ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle class="bg" cx="75" cy="75" r="66"/><circle id="fg" cx="75" cy="75" r="66"/></svg><div class="mid"><b id="rem">0</b><span id="reml"></span></div></div>
+    <p class="note" style="margin:-6px 0 16px"><b id="tot">0</b> consumidas de <span id="of"></span></p>
+    <div class="mac" id="macros"></div>
   </div>
-  <div class="card" id="wk"><h2>Últimos 7 dias</h2><div class="week" id="week"></div></div>
-  <div class="card fl"><h2>Refeições de hoje</h2><div id="meals"></div></div>
+  <div id="meals"></div>
 </section>
 
 <section class="view" id="scan">
-  <div class="card fl">
-    <label class="drop" id="drop" tabindex="0"><img id="pv" alt="Foto do alimento"><div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Toque para fotografar o alimento</div><div class="scanline"></div>
-      <input id="file" type="file" accept="image/*" capture="environment" hidden></label>
-    <div class="row2 pick"><button class="btn alt" id="cam">Tirar foto</button><button class="btn alt" id="gal">Galeria</button></div>
-    <input id="file2" type="file" accept="image/*" hidden>
-    <input id="note" type="text" placeholder="Ou descreva: 1 pedaço de bolo de cenoura">
-    <button class="btn" id="go">Calcular calorias</button>
-    <p class="err" id="err" role="alert"></p>
-    <p class="note" id="using"></p>
-    <ol class="deskonly"><li>Tire uma foto ou descreva o que comeu.</li><li>Toque em Calcular e aguarde alguns segundos.</li><li>Responda às perguntas, ajuste a porção e salve no dia.</li></ol>
+  <h1>O que você comeu?</h1>
+  <button class="drop" id="drop" aria-label="Tirar foto do alimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Toque para fotografar</span><img id="pv" alt=""><i></i></button>
+  <input id="file" type="file" accept="image/*" capture="environment" hidden><input id="file2" type="file" accept="image/*" hidden>
+  <div class="two"><button class="btn alt" id="cam">Tirar foto</button><button class="btn alt" id="gal">Galeria</button></div>
+  <label>Descrição (opcional com foto)<input id="note" type="text" autocomplete="off" maxlength="300" placeholder="Ex.: 1 pedaço de bolo de cenoura"></label>
+  <button class="btn" id="go">Calcular calorias</button>
+  <p class="err" id="err" role="alert"></p><p class="note" id="using" style="margin-top:10px;text-align:center"></p>
+</section>
+
+<section class="view" id="hist">
+  <h1>Histórico</h1>
+  <div class="card"><p class="note">Média dos últimos 7 dias</p><p class="avg"><span id="avg">0</span> <small>kcal por dia</small></p><p class="note" id="avgn"></p><div id="week"></div><div id="wl"></div></div>
+  <h2 class="sp">Todos os dias</h2><div id="days"></div>
+</section>
+
+<section class="view" id="me">
+  <h1>Perfil</h1>
+  <button class="card pcard" data-open="dados"><span class="av" id="pi"></span><span class="t"><b id="pn"></b><small id="pg"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="list">
+<button class="row" data-open="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16v5M16.5 18.5h5"/></svg><span class="t"><b>Inteligência artificial</b><small id="sai"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="row" data-open="look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8h7.6M12 13h9M12 18h6"/></svg><span class="t"><b>Aparência</b><small>Tema e cor</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="row" id="rinst"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></svg><span class="t"><b>Instalar no celular</b><small>Abrir pela tela inicial</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
+  <div class="list">
+<button class="row" data-open="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg><span class="t"><b>Backup</b><small id="sbk"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="row" data-open="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span class="t"><b>Privacidade</b><small>O que fica no aparelho e o que é enviado</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <p class="note" id="ver" style="text-align:center;margin-top:18px"></p>
 </section>
+</main>
 
-<section class="view" id="set">
-  <div class="seg" id="seg"><button data-p="ai" class="on">Inteligência artificial</button><button data-p="look">Meta e tema</button></div>
-  <div class="pane on" id="p-ai"><div class="card">
-    <h2>Serviço de IA</h2>
-    <select id="prov" aria-label="Serviço de IA" style="margin-top:0"><option value="anthropic">Claude (Anthropic)</option><option value="openai">ChatGPT (OpenAI)</option><option value="gemini">Gemini (Google)</option><option value="openrouter">OpenRouter (vários modelos)</option><option value="custom">Outro (compatível com OpenAI)</option></select>
-    <input id="key" type="password" autocomplete="off" placeholder="Cole sua chave de API">
-    <input id="model" list="models" type="text" autocomplete="off" placeholder="Nome do modelo"><datalist id="models"></datalist>
-    <input id="base" type="text" autocomplete="off" placeholder="Endereço base, ex.: https://api.groq.com/openai/v1" style="display:none">
-    <p class="note" id="phelp" style="margin-top:8px"></p>
-    <p class="note">A chave fica salva só neste aparelho. O modelo precisa aceitar imagens.</p>
-  </div></div>
-  <div class="pane" id="p-look"><div class="card"><h2>Meta diária de calorias</h2><input id="goal" type="number" min="800" max="6000" step="50" style="margin-top:0">
-    <h2 style="margin-top:12px">Tema</h2><div class="sw" id="sw"></div>
-    <div class="acc">Cor de destaque<span style="display:flex;gap:8px;align-items:center"><input type="color" id="accin" aria-label="Cor de destaque"><button class="btn alt" id="accrs" style="width:auto;margin:0;padding:8px 12px">Restaurar</button></span></div></div></div>
-  <div class="row2"><button class="btn" id="sv">Salvar</button><button class="btn alt" id="clr">Apagar refeições</button></div>
-</section>
-
-<section class="sheet" id="res">
-  <div class="top"><h2 id="dish"></h2><span class="pill" id="conf"></span></div>
-  <p class="note" id="srv"></p>
-  <div class="kc"><div><span class="big" id="rc">0</span> <span class="note">kcal</span></div>
-    <div class="step"><button id="mn" aria-label="Diminuir porção">−</button><span>Porção <b id="mx">1×</b></span><button id="pl" aria-label="Aumentar porção">+</button></div></div>
-  <div class="card"><div id="rm"></div></div>
-  <div class="chips" id="items"></div>
-  <div class="card" id="qs" hidden><h2>Para acertar melhor a conta</h2><div id="ql"></div><button class="btn" id="rq" disabled>Recalcular</button><p class="err" id="qerr" role="alert"></p></div>
- <p class="adv" id="adv"></p>
-  <select id="meal" aria-label="Refeição" style="margin-top:0"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option></select>
-  <div class="row2"><button class="btn alt" id="back">Descartar</button><button class="btn" id="save">Salvar no dia</button></div>
-  <p class="note" style="text-align:center">Estimativa por IA. Não substitui orientação de nutricionista.</p>
-</section>
-</div>
-
-<nav>
-  <button data-v="today" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><i class="lb">Hoje</i></button>
-  <button data-v="scan" class="go" aria-label="Analisar alimento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><i class="lb">Ajustes</i></button>
+<nav aria-label="Principal">
+  <button data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Hoje</button>
+  <button data-v="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Registrar</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Histórico</button>
+  <button data-v="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.8-6.500 8-6.500s7.400 2.100 8 6.500"/></svg>Perfil</button>
 </nav>
+
+<section class="sheet" id="res" role="dialog" aria-modal="true" aria-label="Resultado" tabindex="-1"><div class="hd"><button class="bk" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>Resultado</div>
+  <img class="ph" id="rph" alt="Foto da refeição" hidden>
+  <h1 id="dish"></h1><p class="note"><span id="srv"></span></p>
+  <div class="kc"><div><span class="big" id="rc">0</span> <span class="note">kcal</span></div><div class="step"><button id="mn" aria-label="Diminuir porção">−</button><b id="mx" aria-live="polite">1×</b><button id="pl" aria-label="Aumentar porção">+</button></div></div>
+  <p class="note" id="conf"></p>
+  <div class="card" id="qs" hidden><h2>Para acertar melhor a conta</h2><div id="ql"></div><button class="btn alt" id="rq" disabled>Recalcular</button><p class="err" id="qerr" role="alert"></p></div>
+  <div class="card"><div class="mac" id="rm"></div></div>
+  <div class="card"><h2>O que tem no prato</h2><ul class="its" id="items"></ul><p class="note" id="adv" style="margin-top:8px"></p></div>
+  <div class="card"><h2>Refeição</h2><div class="opts" id="ref"></div></div>
+  <p class="note" style="margin-top:14px">Estimativa por IA. Não substitui orientação de nutricionista.</p>
+  <div class="save"><button class="btn" id="save">Salvar no diário</button></div>
+</section>
+<section class="sheet" id="meal" role="dialog" aria-modal="true" aria-label="Refeição" tabindex="-1"><div class="hd"><button class="bk" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>Refeição</div>
+  <img class="ph" id="mph" alt="Foto da refeição" hidden>
+  <h1 id="mn2"></h1><p class="note" id="mi"></p>
+  <div class="kc"><div><span class="big" id="mk"></span> <span class="note">kcal</span></div></div>
+  <div class="card"><div class="mac" id="mm"></div></div>
+  <button class="btn" id="mrep">Comi de novo hoje</button><button class="btn bad" id="mdel">Excluir refeição</button>
+</section>
+<section class="sheet" id="dados" role="dialog" aria-modal="true" aria-label="Meus dados" tabindex="-1"><div class="hd"><button class="bk" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>Meus dados</div>
+  <label>Nome<input id="fn" type="text" autocomplete="given-name" maxlength="30"></label>
+  <div class="card"><h2>Calcular minha meta</h2>
+    <div class="two"><label>Sexo (para a fórmula)<select id="fs"><option value="">Escolha</option><option value="f">Feminino</option><option value="m">Masculino</option></select></label><label>Idade<input id="fi" type="number" inputmode="numeric"></label></div>
+    <div class="two"><label>Altura (cm)<input id="fa" type="number" inputmode="numeric"></label><label>Peso (kg)<input id="fp" type="number" inputmode="decimal" step="0.1"></label></div>
+    <label>Atividade física<select id="fat"><option value="1.2">Quase nenhuma</option><option value="1.375">Leve, 1 a 3 vezes por semana</option><option value="1.55">Moderada, 3 a 5 vezes por semana</option><option value="1.725">Intensa, 6 ou mais vezes por semana</option></select></label>
+    <label>Objetivo<select id="fo"><option value="-0.15">Emagrecer</option><option value="0">Manter o peso</option><option value="0.1">Ganhar peso</option></select></label>
+    <button class="btn alt" id="calc">Calcular sugestão</button>
+    <p class="note" style="margin-top:12px">Fórmula de Mifflin-St Jeor. Não serve para gestantes, lactantes ou quem tem condição de saúde que exija dieta própria.</p></div>
+  <label>Meta diária (kcal)<input id="goal" type="number" inputmode="numeric" min="1200" max="6000"></label>
+  <p class="note" id="calcm" role="status" style="margin-top:10px;color:var(--ink)"></p>
+  <button class="btn" id="sdados">Salvar</button>
+</section>
+<section class="sheet" id="ai" role="dialog" aria-modal="true" aria-label="Inteligência artificial" tabindex="-1"><div class="hd"><button class="bk" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>Inteligência artificial</div>
+  <label>Serviço<select id="prov"><option value="gemini">Gemini (Google)</option><option value="anthropic">Claude (Anthropic)</option><option value="openai">ChatGPT (OpenAI)</option><option value="openrouter">OpenRouter</option><option value="custom">Outro (compatível com OpenAI)</option></select></label>
+  <label>Chave de API<input id="key" type="password" autocomplete="off" placeholder="Cole sua chave"></label>
+  <p class="note" id="phelp" style="margin-top:8px"></p>
+  <label>Modelo<input id="model" list="models" type="text" autocomplete="off"></label><datalist id="models"></datalist>
+  <label id="fbase" hidden>Endereço base<input id="base" type="text" autocomplete="off" placeholder="https://.../v1"></label>
+  <button class="btn" id="sai2">Salvar</button>
+  <p class="note" style="margin-top:12px">A chave fica salva só neste aparelho e não entra no backup.</p>
+</section>
+<section class="sheet" id="look" role="dialog" aria-modal="true" aria-label="Aparência" tabindex="-1"><div class="hd"><button class="bk" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>Aparência</div>
+  <div class="card"><div id="sw"></div><label class="cor">Cor de destaque<input type="color" id="accin"></label></div>
+</section>
+<section class="sheet" id="inst" role="dialog" aria-modal="true" aria-label="Instalar no celular" tabindex="-1"><div class="hd"><button class="bk" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>Instalar no celular</div>
+  <div class="card txt" id="andr"><h2>No Android</h2><ol><li>Abra este endereço no Chrome.</li><li>Toque nos três pontos do navegador.</li><li>Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</li></ol></div>
+  <div class="card txt" id="ios"><h2>No iPhone</h2><ol><li>Abra este endereço no Safari.</li><li>Toque em <b>Compartilhar</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li></ol><p class="note">No iPhone, o app instalado pode começar vazio. Faça um backup antes e restaure depois de instalar.</p></div>
+</section>
+<section class="sheet" id="backup" role="dialog" aria-modal="true" aria-label="Backup" tabindex="-1"><div class="hd"><button class="bk" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>Backup</div>
+  <p class="note" id="bst"></p>
+  <div class="card"><h2>Guardar uma cópia</h2><p class="note">Inclui refeições, fotos reduzidas, meta e perfil. A chave de API fica de fora.</p><button class="btn" id="bsh">Enviar para Drive, e-mail ou outro app</button><button class="btn alt" id="bdl">Baixar arquivo</button></div>
+  <div class="card"><h2>Restaurar</h2><p class="note">Traz de volta o que falta neste aparelho, sem apagar o que já existe.</p><button class="btn alt" id="brs">Escolher arquivo de backup</button><input id="bfile" type="file" accept=".json,.txt,application/json,text/plain" hidden><p class="err" id="berr" role="alert"></p></div>
+</section>
+<section class="sheet" id="priv" role="dialog" aria-modal="true" aria-label="Privacidade" tabindex="-1"><div class="hd"><button class="bk" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>Privacidade</div>
+  <div class="card txt"><h2>Fica no seu aparelho</h2><p>Refeições, fotos reduzidas, perfil, meta e chave de API. O app não tem cadastro, servidor próprio, anúncios nem rastreamento. Quem usar seu celular desbloqueado pode ver esses dados.</p></div>
+  <div class="card txt"><h2>É enviado para análise</h2><p>A foto e a descrição vão direto para o serviço de IA configurado, hoje <b id="pvai"></b>, e seguem as regras dele. Em planos gratuitos, o serviço pode usar o conteúdo para melhorar os próprios produtos. Evite fotos com pessoas ou documentos.</p><p>Nome, peso, altura e idade não são enviados.</p></div>
+  <div class="card txt"><h2>Hospedagem</h2><p>As páginas do app são servidas pelo GitHub Pages, que pode registrar dados de acesso, como o endereço IP.</p></div>
+  <div class="card txt"><h2>Apagar tudo</h2><p>Se você limpar os dados do navegador, o diário some. Faça um backup antes.</p><button class="btn bad" id="wipe">Apagar meus dados deste aparelho</button></div>
+</section>
 <div id="toast" role="status"></div>
 </div>
-
-<script>
-const $=s=>document.querySelector(s);
-const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let log=store.get('cf_log',[]),goal=+store.get('cf_goal',2000),th=store.get('cf_theme',{p:0,acc:null});
-const PROVIDERS={
- anthropic:{n:'Claude (Anthropic)',model:'claude-haiku-5-5',models:['claude-haiku-5-5','claude-sonnet-5-6','claude-opus-5-6'],help:'Crie a chave em <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Começa com sk-ant-'},
- openai:{n:'ChatGPT (OpenAI)',model:'gpt-4o-mini',models:['gpt-4o-mini','gpt-4.1-mini','gpt-4o'],help:'Crie a chave em <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>. A assinatura do ChatGPT não serve como chave.'},
- gemini:{n:'Gemini (Google)',model:'gemini-flash-latest',models:['gemini-flash-latest','gemini-3.1-flash-lite','gemini-2.5-flash'],help:'Crie a chave em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>. Começa com AIza.'},
- openrouter:{n:'OpenRouter',model:'openai/gpt-4o-mini',models:['openai/gpt-4o-mini','google/gemini-2.5-flash','anthropic/claude-haiku-4.5'],help:'Uma chave, vários modelos: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Começa com sk-or-'},
- custom:{n:'Outro',model:'',models:[],help:'Qualquer serviço no padrão OpenAI que aceite imagens. Informe o endereço e o modelo.'}};
-let ai=store.get('cf_ai',null);
-if(!ai){ai={p:'anthropic',c:{}};const old=store.get('cf_key2','');if(old)ai.c.anthropic={key:old}}
-const cc=()=>({p:ai.p,model:PROVIDERS[ai.p].model,...(ai.c[ai.p]||{})});
-function updUsing(){const c=cc();$('#using').textContent=c.key?'Usando '+PROVIDERS[ai.p].n.split(' (')[0]+' · '+(c.model||'sem modelo'):'Falta a chave de API. Adicione em Ajustes.'}
-function fillProv(){const P=PROVIDERS[ai.p],c=ai.c[ai.p]||{};$('#prov').value=ai.p;$('#key').value=c.key||'';$('#model').value=c.model||P.model;$('#base').style.display=ai.p==='custom'?'':'none';$('#base').value=c.base||'';$('#models').innerHTML=P.models.map(m=>`<option value="${m}">`).join('');$('#phelp').innerHTML=P.help}
-function stash(){ai.c[ai.p]={key:$('#key').value.trim(),model:$('#model').value.trim(),base:$('#base').value.trim().replace(/\/+$/,'')}}
-function loadSet(){$('#goal').value=goal;fillProv()}
-let img=null,cur=null,mult=1;
-const dk=d=>new Date(d).toLocaleDateString('en-CA');
-const THEMES=[
- {n:'Saffron Night',bg:'#101B2D',sf:'#182742',sf2:'#20335A',ink:'#EAF0FA',mute:'#8FA2C4',acc:'#FFB627'},
- {n:'Ocean',bg:'#08212B',sf:'#0F3342',sf2:'#17475B',ink:'#E6F4F7',mute:'#86AEB8',acc:'#2EC4B6'},
- {n:'Forest',bg:'#0F1D16',sf:'#172B20',sf2:'#213C2E',ink:'#E8F3EC',mute:'#8CAA98',acc:'#7ED9A0'},
- {n:'Berry',bg:'#241220',sf:'#341A30',sf2:'#48254A',ink:'#F8E9F5',mute:'#B898B5',acc:'#FF6B8A'},
- {n:'Paper',bg:'#F2F5FB',sf:'#FFFFFF',sf2:'#E3E9F4',ink:'#14213D',mute:'#5F6F8F',acc:'#E8590C'}];
-const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};
-function applyTheme(){
-  const t=THEMES[th.p]||THEMES[0],acc=th.acc||t.acc,s=document.documentElement.style;
-  for(const k of['bg','sf','sf2','ink','mute'])s.setProperty('--'+k,t[k]);
-  s.setProperty('--acc',acc);s.setProperty('--onacc',lum(acc)>.6?'#1a1300':'#ffffff');
-  $('#tc').content=t.bg;$('#accin').value=acc;
-  $('#sw').innerHTML=THEMES.map((x,i)=>`<button class="${i===th.p?'on':''}" data-i="${i}" aria-label="${x.n} theme" title="${x.n}" style="background:linear-gradient(135deg,${x.bg} 50%,${x.acc} 50%);border-color:${x.sf2}"></button>`).join('');
-  document.querySelectorAll('#sw button').forEach(b=>b.onclick=()=>{th.p=+b.dataset.i;th.acc=null;store.set('cf_theme',th);applyTheme()});
-}
-$('#accin').oninput=e=>{th.acc=e.target.value;store.set('cf_theme',th);applyTheme()};
-$('#accrs').onclick=()=>{th.acc=null;store.set('cf_theme',th);applyTheme()};
-
-$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'});
-function countUp(el,to,ms=800){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
-function go(v){$('#res').classList.remove('on');document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='today')renderToday();if(v==='set')loadSet()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-
-function macroRows(el,vals,tg){el.innerHTML=[['Proteína',vals[0],tg[0],'var(--teal)'],['Carboidrato',vals[1],tg[1],'var(--acc)'],['Gordura',vals[2],tg[2],'var(--rose)']].map(([n,v,t,c])=>`<div class="m"><div class="row">${n}<span>${Math.round(v)} / ${Math.round(t)} g</span></div><div class="bar"><i style="background:${c}" data-w="${Math.min(100,v/t*100)}"></i></div></div>`).join('');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('i').forEach(i=>i.style.width=i.dataset.w+'%')))}
-const targets=()=>[goal*.25/4,goal*.5/4,goal*.25/9];
-
-function renderToday(){
-  const td=log.filter(e=>dk(e.ts)===dk(Date.now()));
-  const s=k=>td.reduce((a,e)=>a+(e[k]||0),0),cal=s('cal');
-  countUp($('#tot'),cal);$('#of').textContent='de '+goal+' kcal';$('#rem').textContent=Math.max(0,goal-cal)+' kcal';
-  $('#fg').style.strokeDashoffset=414.7*(1-Math.min(1,cal/goal));$('#fg').style.stroke=cal>goal?'var(--rose)':'var(--acc)';
-  macroRows($('#macros'),[s('p'),s('c'),s('f')],targets());
-  let w='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const t=log.filter(e=>dk(e.ts)===dk(d)).reduce((a,e)=>a+e.cal,0);w+=`<div class="${i?'':'t'}"><i style="height:0" data-h="${Math.min(100,t/goal*100)}%"></i>${d.toLocaleDateString('pt-BR',{weekday:'narrow'})}</div>`}
-  $('#week').innerHTML=w;requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#week i').forEach(i=>i.style.height=i.dataset.h)));
-  requestAnimationFrame(()=>{
-    const box=$('#meals'),list=td.slice().reverse();
-    if(!list.length){box.innerHTML='<p class="empty">Nada registrado hoje. Toque em + para começar.</p>';return}
-        box.innerHTML=list.map(e=>`<div class="meal"><div class="ic">${esc(e.meal[0])}</div><div class="t"><b>${esc(e.dish)}</b><span>${esc(e.meal)} · ${new Date(e.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span></div><b>${e.cal}</b><button class="x" data-id="${e.id}" aria-label="Excluir refeição">×</button></div>`).join('');
-    box.querySelectorAll('.x').forEach(b=>b.onclick=()=>{log=log.filter(e=>e.id!=b.dataset.id);store.set('cf_log',log);renderToday()});
-  });
-}
-addEventListener('resize',()=>{if($('#today').classList.contains('on'))renderToday()});
-
-function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>no(new Error('Não consegui abrir essa imagem.'));im.src=u})}
-$('#cam').onclick=()=>$('#file').click();$('#gal').onclick=()=>$('#file2').click();
-$('#file').onchange=$('#file2').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#err').textContent='';try{const d=await shrink(f);$('#pv').src=d;$('#drop').classList.add('has');img=d.split(',')[1]}catch(x){$('#err').textContent=x.message}};
-$('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
-
-const PROMPT=(n,qa,prev)=>`Você estima calorias de refeições consumidas no Brasil. Responda em português do Brasil.
-Identifique cada alimento${n?' (a pessoa informou: "'+n+'")':''}, estime a porção em gramas usando prato, talheres ou embalagem como referência de tamanho, e some calorias e macronutrientes da porção inteira.
-${qa?`Estimativa anterior: ${prev}. A pessoa respondeu: ${qa}. Refaça a estimativa com essas respostas e devolva "questions" vazio.`:'Em "questions", faça de 0 a 2 perguntas curtas, só sobre o que mais mudaria o total e não dá para ver (tamanho, recheio, açúcar, óleo, molho), cada uma com 2 a 4 opções curtas.'}
-Se não houver alimento, devolva "dish" vazio e calories 0.
-Responda somente com JSON, sem markdown: {"dish":string,"serving":string,"calories":number,"protein_g":number,"carbs_g":number,"fat_g":number,"confidence":number de 0 a 100,"items":[{"name":string,"calories":number}],"questions":[{"q":string,"options":[string]}],"advice":string (uma dica curta)}`;
-// Sobrecarga do serviço: repete com espera e, no Gemini, passa para modelos reserva.
-const RESERVA={gemini:['gemini-flash-lite-latest','gemini-2.5-flash']};
-const espera=ms=>new Promise(ok=>setTimeout(ok,ms));
-async function callAI(c,prompt,b64){
-  let first;
-  for(const model of [c.model,...(RESERVA[c.p]||[]).filter(m=>m!==c.model)]){
-    for(let i=0;i<(first?1:3);i++){
-      if(i)await espera(1500*i);
-      try{const t=await callOnce({...c,model},prompt,b64);if(first)toast('Modelo principal ocupado. Usei '+model);return t}
-      catch(x){if(!first&&!x.busy&&x.status!==429)throw x;if(x.status===401||x.status===403)throw x;if(!x.busy||i===2||first){first=first||x;break}}
-    }
-  }
-  throw first;
-}
-const httpErr=(m,status)=>Object.assign(new Error(m),{status,busy:status>=500});
-async function callOnce(c,prompt,b64){
-  let url,headers={'content-type':'application/json'},body,pick;
-  if(c.p==='anthropic'){
-    url='https://api.anthropic.com/v1/messages';
-    headers={...headers,'x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
-    const content=[];if(b64)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}});content.push({type:'text',text:prompt});
-    body={model:c.model,max_tokens:8000,messages:[{role:'user',content}]};
-    pick=d=>d?.stop_reason==='refusal'?null:d?.content?.find(x=>x.type==='text')?.text;
-  }else if(c.p==='gemini'){
-    url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model)+':generateContent';
-    headers={...headers,'x-goog-api-key':c.key};
-    const parts=[{text:prompt}];if(b64)parts.push({inline_data:{mime_type:'image/jpeg',data:b64}});
-    body={contents:[{parts}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:8192}};
-    pick=d=>d?.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('');
-  }else{
-    const base=c.p==='openai'?'https://api.openai.com/v1':c.p==='openrouter'?'https://openrouter.ai/api/v1':(c.base||'');
-    if(!base)throw new Error('Informe o endereço base em Ajustes.');
-    url=base+'/chat/completions';headers={...headers,authorization:'Bearer '+c.key};
-    const content=[{type:'text',text:prompt}];if(b64)content.push({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+b64}});
-    body={model:c.model,messages:[{role:'user',content}]};
-    if(c.p==='openai'){body.max_completion_tokens=1500;body.response_format={type:'json_object'}}else body.max_tokens=1500;
-    pick=d=>{const m=d?.choices?.[0]?.message?.content;return Array.isArray(m)?m.map(x=>x.text||'').join(''):m};
-  }
-  if(!c.model)throw new Error('Informe o modelo em Ajustes.');
-  let r,d;
-  try{r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body)});d=await r.json()}
-  catch{throw new Error('Falha de conexão. Verifique a internet e a chave.')}
-  if(r.status===401||r.status===403)throw httpErr('Chave de API recusada. Confira em Ajustes.',r.status);
-  if(r.status===429)throw httpErr('Limite de uso da IA atingido. Aguarde um pouco ou confira seus créditos.',429);
-  if(r.status>=500)throw httpErr('O serviço de IA está sobrecarregado. Tente de novo em alguns minutos ou troque o modelo em Ajustes.',r.status);
-  if(!r.ok)throw new Error(d?.error?.message||d?.message||'Falha na requisição ('+r.status+')');
-  const t=pick(d);if(!t)throw new Error('A IA não devolveu resposta. Tente de novo.');
-  return t;
-}
-function parseJ(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('Resposta inesperada da IA. Tente de novo.');try{return JSON.parse(m[0])}catch{throw new Error('Não consegui ler a resposta da IA. Tente de novo.')}}
-
-const num=x=>{const n=parseFloat(x);return isFinite(n)&&n>0?n:0};
-const arr=x=>Array.isArray(x)?x:[];
-function clean(d){
-  const o={dish:String(d.dish||'').trim(),serving:String(d.serving||''),advice:String(d.advice||''),confidence:Math.min(100,num(d.confidence)),
-    calories:num(d.calories),protein_g:num(d.protein_g),carbs_g:num(d.carbs_g),fat_g:num(d.fat_g),
-    items:arr(d.items).map(i=>({name:String(i?.name||''),calories:num(i?.calories)})),
-    questions:arr(d.questions).slice(0,2).map(q=>({q:String(q?.q||''),options:arr(q?.options).slice(0,4).map(String)})).filter(q=>q.q&&q.options.length>1)};
-  if(!o.dish)throw new Error('Não identifiquei alimento. Tente outra foto ou descreva o que comeu.');
-  return o}
-let asked='';
-$('#go').onclick=async()=>{
-  const note=$('#note').value.trim();$('#err').textContent='';const c=cc();
-  if(!c.key){go('set');toast('Primeiro, adicione sua chave de API');return}
-  if(!img&&!note){$('#err').textContent='Tire uma foto ou descreva o alimento.';return}
-  $('#go').disabled=true;$('#go').textContent='Calculando...';$('#drop').classList.add('busy');
-  try{cur=clean(parseJ(await callAI(c,PROMPT(note),img)));asked=note;mult=1;mealNow();showRes(true);renderQs()}
-  catch(x){$('#err').textContent=x.message}
-  finally{$('#go').disabled=false;$('#go').textContent='Calcular calorias';$('#drop').classList.remove('busy')}
-};
-function mealNow(){const h=new Date().getHours();$('#meal').selectedIndex=h<4?3:h<11?0:h<15?1:h<18?2:3}
-function renderQs(){
-  const qs=cur.questions,ans=qs.map(()=>null);$('#qs').hidden=!qs.length;$('#qerr').textContent='';$('#rq').disabled=true;$('#rq').textContent='Recalcular';
-  $('#ql').innerHTML=qs.map((q,i)=>`<div class="q">${esc(q.q)}<div class="opts">${q.options.map((o,k)=>`<button data-i="${i}" data-k="${k}" aria-pressed="false">${esc(o)}</button>`).join('')}</div></div>`).join('');
-  $('#ql').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ans[i]=qs[i].options[+b.dataset.k];
-    b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});$('#rq').disabled=false});
-  $('#rq').onclick=async()=>{
-    const qa=qs.map((q,i)=>ans[i]?`${q.q} ${ans[i]}`:'').filter(Boolean).join('; '),before=cur;
-    $('#rq').disabled=true;$('#rq').textContent='Recalculando...';$('#qerr').textContent='';$('#save').disabled=true;
-    try{const novo=clean(parseJ(await callAI(cc(),PROMPT(asked,qa,`${before.dish}, ${before.serving}, ${before.calories} kcal`),img)));
-      if(cur!==before)return;novo.questions=[];cur=novo;mult=1;showRes(true);renderQs()}
-    catch(x){if(cur===before){$('#qerr').textContent=x.message;$('#rq').disabled=false;$('#rq').textContent='Recalcular'}}
-    finally{$('#save').disabled=false}};
-}
-
-function vals(){return{cal:Math.round((cur.calories||0)*mult),p:(cur.protein_g||0)*mult,c:(cur.carbs_g||0)*mult,f:(cur.fat_g||0)*mult}}
-function showRes(first){
-  const v=vals();$('#res').classList.add('on');
-  $('#dish').textContent=cur.dish||'Alimento';$('#srv').textContent=cur.serving||'';
-  $('#conf').textContent=Math.round(cur.confidence??0)+'% de certeza';$('#mx').textContent=mult+'×';
-  if(first)countUp($('#rc'),v.cal);else $('#rc').textContent=v.cal;
-  macroRows($('#rm'),[v.p,v.c,v.f],targets());
-  $('#items').innerHTML=(cur.items||[]).map(i=>`<span>${esc(i.name)} · ${Math.round((i.calories||0)*mult)}</span>`).join('');
-  $('#adv').textContent=cur.advice||'';
-}
-$('#pl').onclick=()=>{if(cur&&mult<4){mult+=.25;showRes(false)}};
-$('#mn').onclick=()=>{if(cur&&mult>.25){mult-=.25;showRes(false)}};
-$('#back').onclick=()=>{cur=null;$('#res').classList.remove('on')};
-$('#save').onclick=()=>{const v=vals();log.push({id:Date.now(),ts:Date.now(),meal:$('#meal').value,dish:cur.dish,...v});store.set('cf_log',log);
-  cur=null;img=null;$('#drop').classList.remove('has');$('#pv').removeAttribute('src');$('#note').value='';try{navigator.vibrate&&navigator.vibrate(20)}catch{}toast('Salvo no dia');go('today')};
-$('#prov').onchange=()=>{stash();ai.p=$('#prov').value;fillProv()};
-$('#key').oninput=()=>{const k=$('#key').value.trim();if(ai.p==='custom')return;const d=k.startsWith('sk-ant-')?'anthropic':k.startsWith('sk-or-')?'openrouter':k.startsWith('AIza')?'gemini':k.startsWith('sk-')?'openai':null;if(d&&d!==ai.p){ai.p=d;ai.c[d]={...(ai.c[d]||{}),key:k};fillProv();toast('Detectado: '+PROVIDERS[d].n.split(' (')[0])}};
-document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p))});
-$('#sv').onclick=()=>{stash();if(ai.p==='custom'&&!ai.c.custom.base){toast('Informe o endereço base');return}if(!ai.c[ai.p].model)ai.c[ai.p].model=PROVIDERS[ai.p].model;goal=Math.max(800,+$('#goal').value||2000);store.set('cf_ai',ai);store.set('cf_goal',goal);updUsing();toast('Salvo');go('today')};
-$('#clr').onclick=()=>{if(confirm('Apagar todas as refeições salvas?')){log=[];store.set('cf_log',log);toast('Apagado');go('today')}};
-
-applyTheme();renderToday();updUsing();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
+<script src="app.js"></script>
 </body>
 </html>
