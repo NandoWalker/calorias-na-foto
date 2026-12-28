@@ -1,0 +1,17 @@
+{
+  "name": "Calorias na Foto",
+  "short_name": "Calorias",
+  "description": "Fotografe o alimento e veja a estimativa de calorias",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101B2D",
+  "theme_color": "#101B2D",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
